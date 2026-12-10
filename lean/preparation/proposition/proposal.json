@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $k$ be algebraically closed of characteristic $0$ and $A$ a finite-dimensional evolution algebra over $k$. Let $\\mathrm{Ann}(A)=\\{x\\in A:xA=0\\}$. If $\\mathrm{Der}(A)$ is semisimple (its solvable radical is zero), then $\\mathrm{Ann}(A)=0$. The case $A=0$ is allowed and trivially satisfies the conclusion.",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\nopen Matrix\n\n/-- note.tex §1: \"An evolution algebra over a field $k$ is a vector space with a bilinear product\nand a basis $(e_i)$ such that $e_ie_j=0$ for $i\\ne j$.\"  The (finite-dimensional) algebra is\nmodelled on the coordinate space `ι → k` with the bilinear product `mul`. -/\ndef IsEvolution {k ι : Type} [Field k] (mul : (ι → k) →ₗ[k] (ι → k) →ₗ[k] (ι → k)) : Prop :=\n  ∃ e : Module.Basis ι k (ι → k), ∀ i j, i ≠ j → mul (e i) (e j) = 0\n\n/-- note.tex §1: `Ann(A) = {x : xA = 0}`; this predicate says `Ann(A) = 0`. -/\ndef AnnZero {k ι : Type} [Field k] (mul : (ι → k) →ₗ[k] (ι → k) →ₗ[k] (ι → k)) : Prop :=\n  ∀ x, (∀ y, mul x y = 0) → x = 0\n\n/-- `Der(A)`: the Lie algebra of derivations `D(xy) = D(x)y + xD(y)` of `A = (ι → k, mul)`,\nas a Lie subalgebra of the matrix Lie algebra `𝔤𝔩(ι → k)` (commutator bracket). -/\ndef evoDer {k ι : Type} [Field k] [Fintype ι] [DecidableEq ι]\n    (mul : (ι → k) →ₗ[k] (ι → k) →ₗ[k] (ι → k)) :\n    @LieSubalgebra k (Matrix ι ι k) _ LieRing.ofAssociativeRing _ :=\n  letI : LieRing (Matrix ι ι k) := LieRing.ofAssociativeRing\n  { carrier := {D | ∀ x y, D *ᵥ (mul x y) = mul (D *ᵥ x) y + mul x (D *ᵥ y)}\n    add_mem' := by\n      intro D E hD hE x y\n      simp only [Set.mem_ofPred_eq] at *\n      simp only [Matrix.add_mulVec, hD, hE, map_add, LinearMap.add_apply]\n      abel\n    zero_mem' := by intro x y; simp\n    smul_mem' := by\n      intro c D hD x y\n      simp only [Set.mem_ofPred_eq] at *\n      simp [Matrix.smul_mulVec, hD, smul_add]\n    lie_mem' := by\n      intro D E hD hE x y\n      simp only [Set.mem_ofPred_eq] at *\n      simp only [Ring.lie_def, Matrix.sub_mulVec, ← Matrix.mulVec_mulVec,\n        hD, hE, Matrix.mulVec_add, map_add, LinearMap.add_apply, map_sub, LinearMap.sub_apply]\n      abel }\n\n/-- Lemma `lem:ann`: over an algebraically closed field of characteristic zero, if `Der(A)` is\nsemisimple (trivial solvable radical) then `Ann(A) = 0`. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (k : Type) [Field k] [IsAlgClosed k] [CharZero k] (d : ℕ)\n    (mul : (Fin d → k) →ₗ[k] (Fin d → k) →ₗ[k] (Fin d → k)),\n    IsEvolution mul →\n    LieAlgebra.HasTrivialRadical k (evoDer mul) →\n    AnnZero mul\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-2144c5350e7c33924d23fa45186d35af50e7c011",
+  "reading": {
+    "en": {
+      "contribution": "The argument uses that a semisimple Lie algebra is perfect, so every finite-dimensional representation has trace-zero action. Applied to the natural action of $\\mathrm{Der}(A)$ on the annihilator part of a natural basis, this rules out a nonzero annihilator.",
+      "credit": "Proved by Haobo Ma and Wenlin Zhang in this note.",
+      "motivation": "Having $\\mathrm{Ann}(A)=0$ means all natural basis squares are nonzero. This is the starting point for the block decomposition of derivations, and hence for the proof of Conjecture 5.",
+      "statement": "Let $k$ be algebraically closed of characteristic $0$ and $A$ a finite-dimensional evolution algebra over $k$. Let $\\mathrm{Ann}(A)=\\{x\\in A:xA=0\\}$. If $\\mathrm{Der}(A)$ is semisimple (its solvable radical is zero), then $\\mathrm{Ann}(A)=0$. The case $A=0$ is allowed and trivially satisfies the conclusion.",
+      "title": "Semisimple derivation algebra forces zero annihilator"
+    },
+    "zh": {
+      "contribution": "论证利用半单李代数是完全的（perfect），因此其每个有限维表示的作用迹为零。将此应用于 $\\mathrm{Der}(A)$ 在自然基中零化子部分上的自然作用，即排除了非零零化子。",
+      "credit": "由 Haobo Ma 和 Wenlin Zhang 在本文中证明。",
+      "motivation": "$\\mathrm{Ann}(A)=0$ 意味着自然基的所有平方都非零。这是导子块分解的出发点，因而也是证明猜想 5 的出发点。",
+      "statement": "设 $k$ 为特征 $0$ 的代数闭域，$A$ 为 $k$ 上的有限维演化代数。令 $\\mathrm{Ann}(A)=\\{x\\in A:xA=0\\}$。若 $\\mathrm{Der}(A)$ 半单（其可解根基为零），则 $\\mathrm{Ann}(A)=0$。允许 $A=0$，此时结论平凡成立。",
+      "title": "半单导子代数迫使零化子为零"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-181009-F08C-Semisimple-derivation-algebra-forces-zero-annihilator",
+  "review_scope": {
+    "boundary_cases": "$A=0$ (d = 0) is allowed; then $\\mathrm{Der}(A)=0$ is semisimple and $\\mathrm{Ann}(A)=0$ trivially.",
+    "correspondence": {
+      "conclusion": "$\\mathrm{Ann}(A)=0$.",
+      "correspondence": "Lemma lem:ann sits under the §2 standing assumptions, and the Lean statement keeps them: algebraically closed, CharZero, `IsEvolution`, and Der with trivial radical. The conclusion `AnnZero mul` (∀ x, (∀ y, mul x y = 0) → x = 0) is exactly Ann(A) = {x : xA = 0} = 0. Because the algebra is commutative, the one-sided definition matches the source. The hypotheses are satisfiable, e.g. E(b) for b the identity form on k³.",
+      "definitions": "Evolution algebra and $\\mathrm{Der}(A)$ as in c1. $\\mathrm{Ann}(A)=\\{x:xA=0\\}$. Semisimple: solvable radical zero.",
+      "hypotheses": "$k$ algebraically closed of characteristic zero (standing assumption of §2); $A$ evolution; $\\mathrm{Der}(A)$ semisimple.",
+      "reviewer": "site-review-ta1bWWGsuqPlqcfDdNRbzSuJZ6C4utGrMA5oxpj2rs4",
+      "scope": "Original curated target direct-dc69380031db0ba070c0db61 / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "Let $k$ be algebraically closed of characteristic $0$ and $A$ a finite-dimensional evolution algebra over $k$. Let $\\mathrm{Ann}(A)=\\{x\\in A:xA=0\\}$. If $\\mathrm{Der}(A)$ is semisimple (its solvable radical is zero), then $\\mathrm{Ann}(A)=0$. The case $A=0$ is allowed and trivially satisfies the conclusion."
+    },
+    "dependencies": "Semisimple Lie algebras are perfect and have no nonzero solvable ideals; traces of representations of perfect Lie algebras vanish.",
+    "domains": "$k$ algebraically closed of characteristic zero; $A$ finite-dimensional evolution algebra over $k$ of dimension $d$.",
+    "nonvacuity": "$E(b)$ with $b$ the identity form of dimension $3$ has $\\mathrm{Der}=\\mathfrak{so}_3$ semisimple (Corollary cor:converse).",
+    "preparer": "site-publication-2144c5350e7c33924d23fa45186d35af50e7c011",
+    "reviewer": "site-review-ta1bWWGsuqPlqcfDdNRbzSuJZ6C4utGrMA5oxpj2rs4",
+    "source_sha256": "8196e7baede021afa2f877bd7a25ad6638649ba20e5f7da9d0c50d1367919abb",
+    "target_digest": "4bc2162fe90c282205d2dcfd3806c3ab25d3d3d730f43bc7413329aeeda064c9"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "quote_1: bytes 4572..4617 sha256 0a7973bdb5b1b60a9ac1d0b11276f54e458a58bbcc79026b5e85412b4fa8fa27; quote_2: bytes 2726..2747 sha256 bc3133f4a043bd4dd0a75b9a9f98a113580e4e685118651f69ffa1efc740dc87",
+    "path": "README.md",
+    "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.23957572\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.23957573\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 18925, \"sha256\": \"82a80ae1f631b524c826460904f6274a15763516fc59277dea73f95c1234bf2e\", \"url\": \"/api/v1/collected-papers/kmvq31-sl3-obstruction/files/source?version=2\"}, \"work\": \"kmvq31-sl3-obstruction\"}",
+    "revision": "2144c5350e7c33924d23fa45186d35af50e7c011",
+    "sha256": "8196e7baede021afa2f877bd7a25ad6638649ba20e5f7da9d0c50d1367919abb"
+  },
+  "source_digest": "8196e7baede021afa2f877bd7a25ad6638649ba20e5f7da9d0c50d1367919abb",
+  "sources": {
+    "README.md": {
+      "sha256": "8196e7baede021afa2f877bd7a25ad6638649ba20e5f7da9d0c50d1367919abb"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\n\n/-- note.tex §1: \"An evolution algebra over a field $k$ is a vector space with a bilinear product\nand a basis $(e_i)$ such that $e_ie_j=0$ for $i\\ne j$.\"  The (finite-dimensional) algebra is\nmodelled on the coordinate space `ι → k` with the bilinear product `mul`. -/\ndef IsEvolution {k ι : Type} [Field k] (mul : (ι → k) →ₗ[k] (ι → k) →ₗ[k] (ι → k)) : Prop :=\n  ∃ e : Module.Basis ι k (ι → k), ∀ i j, i ≠ j → mul (e i) (e j) = 0\n\n/-- note.tex §1: `Ann(A) = {x : xA = 0}`; this predicate says `Ann(A) = 0`. -/\ndef AnnZero {k ι : Type} [Field k] (mul : (ι → k) →ₗ[k] (ι → k) →ₗ[k] (ι → k)) : Prop :=\n  ∀ x, (∀ y, mul x y = 0) → x = 0\n\n/-- `Der(A)`: the Lie algebra of derivations `D(xy) = D(x)y + xD(y)` of `A = (ι → k, mul)`,\nas a Lie subalgebra of the matrix Lie algebra `𝔤𝔩(ι → k)` (commutator bracket). -/\ndef evoDer {k ι : Type} [Field k] [Fintype ι] [DecidableEq ι]\n    (mul : (ι → k) →ₗ[k] (ι → k) →ₗ[k] (ι → k)) :\n    @LieSubalgebra k (Matrix ι ι k) _ LieRing.ofAssociativeRing _ :=\n  letI : LieRing (Matrix ι ι k) := LieRing.ofAssociativeRing\n  { carrier := {D | ∀ x y, D *ᵥ (mul x y) = mul (D *ᵥ x) y + mul x (D *ᵥ y)}\n    add_mem' := by\n      intro D E hD hE x y\n      simp only [Set.mem_ofPred_eq] at *\n      simp only [Matrix.add_mulVec, hD, hE, map_add, LinearMap.add_apply]\n      abel\n    zero_mem' := by intro x y; simp\n    smul_mem' := by\n      intro c D hD x y\n      simp only [Set.mem_ofPred_eq] at *\n      simp [Matrix.smul_mulVec, hD, smul_add]\n    lie_mem' := by\n      intro D E hD hE x y\n      simp only [Set.mem_ofPred_eq] at *\n      simp only [Ring.lie_def, Matrix.sub_mulVec, ← Matrix.mulVec_mulVec,\n        hD, hE, Matrix.mulVec_add, map_add, LinearMap.add_apply, map_sub, LinearMap.sub_apply]\n      abel }\n\n/-- Lemma `lem:ann`: over an algebraically closed field of characteristic zero, if `Der(A)` is\nsemisimple (trivial solvable radical) then `Ann(A) = 0`. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (k : Type) [Field k] [IsAlgClosed k] [CharZero k] (d : ℕ)\n    (mul : (Fin d → k) →ₗ[k] (Fin d → k) →ₗ[k] (Fin d → k)),\n    IsEvolution mul →\n    LieAlgebra.HasTrivialRadical k (evoDer mul) →\n    AnnZero mul\n",
+    "state": "preparing",
+    "target_digest": "4bc2162fe90c282205d2dcfd3806c3ab25d3d3d730f43bc7413329aeeda064c9"
+  },
+  "target_id": "proposition"
+}
